@@ -2,19 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { links, moreNavItems, navItems } from "@/lib/site";
 import { CaretDown, Close, Menu } from "../icons";
 import { Logo } from "../Logo";
 import { ButtonLink, Container, cx } from "../ui";
 
 const linkStyle =
-  "inline-flex items-center gap-1 whitespace-nowrap text-base font-medium text-navy transition-[color,translate,filter] duration-200 ease-out hover:-translate-y-0.5 hover:drop-shadow-[0_4px_6px_rgba(20,49,89,0.28)] active:translate-y-0 motion-reduce:hover:translate-y-0 xl:text-[1.05rem]";
+  "inline-flex items-center gap-1 whitespace-nowrap text-base font-medium transition-[color,translate,filter] duration-200 ease-out hover:-translate-y-0.5 hover:drop-shadow-[0_4px_6px_rgba(20,49,89,0.28)] active:translate-y-0 motion-reduce:hover:translate-y-0 xl:text-[1.05rem]";
+
+// Past the first few pixels of scroll the header turns solid.
+const SCROLL_THRESHOLD = 8;
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const scrolled = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > SCROLL_THRESHOLD,
+    () => false,
+  );
   const [lastPath, setLastPath] = useState(pathname);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
@@ -64,18 +76,27 @@ export function Header() {
 
   const current = (href: string) => (href === pathname ? "page" : undefined);
 
+  // Homepage only: see-through over the hero photo until the page scrolls (or the mobile menu opens).
+  const overlay = pathname === "/" && !scrolled && !open;
+  const ink = overlay ? "text-white" : "text-navy";
+
   return (
-    <header className="sticky top-0 z-50 border-b border-navy/10 bg-white">
+    <header
+      className={cx(
+        "site-header sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300 ease-out",
+        overlay ? "on-dark border-transparent bg-transparent" : "border-navy/10 bg-white",
+      )}
+    >
       <Container className="flex h-20 items-center justify-between gap-6">
         <Link href="/" aria-label="Sempera Health home" className="shrink-0">
-          <Logo layout="stacked" />
+          <Logo layout="stacked" tone={overlay ? "dark" : "light"} />
         </Link>
 
         <nav aria-label="Main" className="mr-auto hidden lg:ml-4 lg:block xl:ml-10">
           <ul className="flex items-center gap-6 xl:gap-10">
             {navItems.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} aria-current={current(item.href)} className={linkStyle}>
+                <Link href={item.href} aria-current={current(item.href)} className={cx(linkStyle, ink)}>
                   {item.label}
                 </Link>
               </li>
@@ -87,7 +108,7 @@ export function Header() {
                 aria-expanded={moreOpen}
                 aria-controls="more-menu"
                 onClick={() => setMoreOpen((v) => !v)}
-                className={linkStyle}
+                className={cx(linkStyle, ink)}
               >
                 More
                 <CaretDown className={cx("size-5 transition-transform duration-200", moreOpen && "rotate-180")} />
@@ -120,7 +141,11 @@ export function Header() {
           <button
             ref={toggleRef}
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-md text-navy hover:bg-navy/5 lg:hidden"
+            className={cx(
+              "inline-flex size-11 items-center justify-center rounded-md transition-colors duration-300 lg:hidden",
+              ink,
+              overlay ? "hover:bg-white/15" : "hover:bg-navy/5",
+            )}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}

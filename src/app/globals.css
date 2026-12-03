@@ -60,6 +60,47 @@
     outline-color: var(--color-aqua);
   }
 
+  /* Without JS the header can't turn white on scroll, so it stays at the top of the page. */
+  html:not(.js) .site-header {
+    position: relative;
+  }
+
+  /*
+   * ---------- Homepage hero: full-bleed photo shrinks to a rounded card ----------
+   * CSS only. Skipped (plain full-bleed hero) for reduced motion, short screens
+   * where the pinned hero wouldn't fit, and browsers without scroll-driven animation.
+   */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
+    @supports (animation-timeline: scroll()) {
+      .hero-track::after {
+        content: "";
+        display: block;
+        height: 40svh; /* how long the photo stays pinned (padding wouldn't count for sticky) */
+      }
+      .hero-stage {
+        position: sticky;
+        top: 0;
+      }
+      .hero-card {
+        transform-origin: 50% 100%;
+        animation: hero-to-card linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 38svh;
+      }
+    }
+  }
+
+  @keyframes hero-to-card {
+    from {
+      clip-path: inset(0 round 0);
+    }
+    to {
+      transform: translateY(-24px) scale(0.92);
+      /* Trims the top so the card sits 20px below the (now white) 5rem header. */
+      clip-path: inset(max(0px, calc((125px - 8svh) / 0.92)) 0 0 round 32px);
+    }
+  }
+
   /* ---------- Scroll reveal (see components/RevealScope.tsx) ---------- */
 
   /* Simple reveal: the whole element fades, rises and sharpens (e.g. buttons). */

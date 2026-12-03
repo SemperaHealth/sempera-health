@@ -28,14 +28,14 @@ export function Logo({
         <svg viewBox="0 0 48 24" className="h-8 w-16 shrink-0" aria-hidden focusable={false}>
           <defs>
             <linearGradient id={gradientId} x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0.15" stopColor="var(--color-navy)" />
-              <stop offset="0.5" stopColor="var(--color-navy-line)" />
+              <stop offset="0.15" stopColor={tone === "light" ? "var(--color-navy)" : "white"} />
+              <stop offset="0.5" stopColor={tone === "light" ? "var(--color-navy-line)" : "var(--color-mist)"} />
               <stop offset="0.9" stopColor="var(--color-aqua)" />
             </linearGradient>
           </defs>
           <path d={INFINITY} fill="none" stroke={`url(#${gradientId})`} strokeWidth="4" strokeLinecap="round" />
         </svg>
-        <span className={cx("-mt-0.5 pl-[0.3em] text-[1.05rem] leading-none font-normal tracking-[0.3em]", word)}>
+        <span className={cx("-mt-0.5 pl-[0.3em] text-[1.05rem] leading-none font-normal tracking-[0.3em] transition-colors duration-300", word)}>
           SEMPERA
         </span>
         <span

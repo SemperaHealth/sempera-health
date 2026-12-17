@@ -28,16 +28,15 @@ export function ProviderPartners() {
           </ButtonLink>
         </div>
 
-        {/* Illustrative photo — not presented as a specific Sempera clinician.
-            Hidden below 1024px: stacked, it would sit right above the same photo in the Affiliates section. */}
+        {/* Illustrative photo — not presented as specific Sempera clinicians. */}
         <Image
-          src="/images/clinician.webp"
-          alt="Clinician with a tablet talking with a patient in an exam room"
-          width={1254}
-          height={1254}
-          sizes="(min-width: 1024px) 600px, 1px"
+          src="/images/provider-partners.webp"
+          alt="A physician with a tablet and a nurse taking notes, talking at a table in a bright clinic office"
+          width={2000}
+          height={1500}
+          sizes="(min-width: 1024px) 600px, 100vw"
           quality={90}
-          className="hidden aspect-[828/746] h-auto w-full rounded-2xl object-cover lg:block"
+          className="aspect-[828/746] h-auto w-full rounded-2xl object-cover"
         />
       </Container>
     </section>

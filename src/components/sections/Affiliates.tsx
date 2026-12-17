@@ -6,12 +6,12 @@ export function Affiliates() {
   return (
     <section id="affiliates" aria-labelledby="affiliates-title" className="bg-paper py-20 md:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        {/* Illustrative photo — not presented as a specific Sempera clinician. */}
+        {/* Illustrative photo. */}
         <Image
-          src="/images/clinician.webp"
-          alt="Clinician with a tablet talking with a patient in an exam room"
-          width={1254}
-          height={1254}
+          src="/images/affiliates-community.webp"
+          alt="Three friends laughing together on a tree-lined walking path"
+          width={1500}
+          height={2000}
           sizes="(min-width: 1024px) 600px, 100vw"
           quality={90}
           className="aspect-[828/780] h-auto w-full rounded-2xl object-cover"
